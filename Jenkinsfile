@@ -14,18 +14,15 @@ pipeline {
             }
         }
 
-        stage('Install & Test') {
-            steps {
-                sh '''
-                    docker run --rm -v "$WORKSPACE:/app" -w /app node:20-alpine \
-                    sh -c "node --version && npm install && npm test"
-                '''
-            }
-        }
-
         stage('Build Docker Image') {
             steps {
                 sh "docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} -t ${IMAGE_NAME}:latest ."
+            }
+        }
+
+        stage('Run Automated Tests') {
+            steps {
+                sh "docker run --rm ${IMAGE_NAME}:${BUILD_NUMBER} npm test"
             }
         }
 
