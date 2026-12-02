@@ -13,3 +13,9 @@ test('Phase 2: public/styles.css defines design tokens and kanban grid', () => {
   assert.match(css, /--primary:\s*#1d4ed8/);
   assert.match(css, /\.kanban-grid/);
 });
+
+test('Phase 3: public/app.js implements board rendering and task actions', () => {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'public', 'app.js'), 'utf8');
+  assert.match(js, /function renderBoard/);
+  assert.match(js, /function moveTask/);
+});
