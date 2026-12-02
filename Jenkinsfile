@@ -16,9 +16,10 @@ pipeline {
 
         stage('Install & Test') {
             steps {
-                sh 'node --version'
-                sh 'npm install'
-                sh 'npm test'
+                sh '''
+                    docker run --rm -v "$WORKSPACE:/app" -w /app node:20-alpine \
+                    sh -c "node --version && npm install && npm test"
+                '''
             }
         }
 
@@ -40,7 +41,10 @@ pipeline {
 
         stage('Verify Deployment') {
             steps {
-                sh "sleep 3 && curl -f http://localhost:${HOST_PORT}/api/health"
+                sh """
+                    sleep 3
+                    docker exec ${CONTAINER_NAME} node -e "fetch('http://localhost:3000/api/health').then(r => { if (!r.ok) process.exit(1); return r.json(); }).then(d => console.log('Health OK:', JSON.stringify(d)))"
+                """
             }
         }
     }
