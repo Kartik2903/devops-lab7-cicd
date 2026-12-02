@@ -1,0 +1,72 @@
+name: SprintBoard CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: Build & Automated Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Run Automated Tests
+        run: npm test
+
+  docker-build:
+    name: Docker Build & Smoke Test
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker Image
+        run: docker build -t sprintboard:${{ github.sha }} -t sprintboard:latest .
+
+      - name: Smoke Test Container
+        run: |
+          docker run -d --name sprintboard-smoke -p 3080:3000 sprintboard:latest
+          sleep 3
+          curl -f http://localhost:3080/api/health
+          docker stop sprintboard-smoke
+          docker rm sprintboard-smoke
+
+  deploy:
+    name: Automated Deployment Stage
+    needs: docker-build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sprintboard-release-${{ github.run_number }}
+          path: |
+            public/
+            server.js
+            package.json
+            Dockerfile
+            Jenkinsfile
+
+      - name: Deployment Summary
+        run: |
+          echo "### SprintBoard Deployment #${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit:** \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Message:** ${{ github.event.head_commit.message }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Status:** Build, Docker smoke test, and release packaging succeeded." >> $GITHUB_STEP_SUMMARY

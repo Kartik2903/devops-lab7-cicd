@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SprintBoard — Agile Release &amp; Task Command Center</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <path d="M14 17.5h7M17.5 14v7" />
+        </svg>
+        <div>
+          <span class="brand-name">SprintBoard</span>
+          <span class="brand-sub">Release v2.4</span>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="board" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v12h-4z" />
+          </svg>
+          Kanban Board
+        </button>
+        <button class="nav-item" data-view="analytics" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M3 3v18h18" />
+            <path d="M7 15l4-4 4 3 5-6" />
+          </svg>
+          Sprint Analytics
+        </button>
+        <button class="nav-item" data-view="releases" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 3" />
+          </svg>
+          CI/CD &amp; Health
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sprint-pill">
+          <span class="dot-live" aria-hidden="true"></span>
+          <span id="backend-status-text">Checking API...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="view-title">Kanban Board</h1>
+          <span class="sprint-badge">Sprint 14 · Active</span>
+        </div>
+        <div class="topbar-actions">
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="Filter tasks or assignees..."
+            aria-label="Filter tasks"
+          />
+          <select id="priority-filter" class="select-input" aria-label="Filter by priority">
+            <option value="all">All Priorities</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <button class="btn btn-primary" id="new-task-btn" type="button">New Task</button>
+        </div>
+      </header>
+
+      <!-- View 1: Kanban Board -->
+      <section class="view-section active" id="view-board">
+        <div class="kpi-strip" id="board-kpis">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Tasks</span>
+            <strong class="kpi-value" id="kpi-total">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">In Progress</span>
+            <strong class="kpi-value" id="kpi-progress">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Story Points</span>
+            <strong class="kpi-value" id="kpi-points">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Completion</span>
+            <strong class="kpi-value" id="kpi-rate">0%</strong>
+          </div>
+        </div>
+
+        <div class="kanban-grid">
+          <div class="kanban-col" data-status="backlog">
+            <div class="col-header">
+              <h2>Backlog</h2>
+              <span class="col-count" id="count-backlog">0</span>
+            </div>
+            <div class="col-cards" id="col-backlog"></div>
+          </div>
+
+          <div class="kanban-col" data-status="in-progress">
+            <div class="col-header">
+              <h2>In Progress</h2>
+              <span class="col-count" id="count-in-progress">0</span>
+            </div>
+            <div class="col-cards" id="col-in-progress"></div>
+          </div>
+
+          <div class="kanban-col" data-status="review">
+            <div class="col-header">
+              <h2>In Review</h2>
+              <span class="col-count" id="count-review">0</span>
+            </div>
+            <div class="col-cards" id="col-review"></div>
+          </div>
+
+          <div class="kanban-col" data-status="done">
+            <div class="col-header">
+              <h2>Done</h2>
+              <span class="col-count" id="count-done">0</span>
+            </div>
+            <div class="col-cards" id="col-done"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Analytics -->
+      <section class="view-section" id="view-analytics">
+        <div class="analytics-grid">
+          <div class="panel">
+            <h2>Tasks by Workflow Stage</h2>
+            <p class="panel-sub">Distribution across Backlog, In Progress, Review, and Done.</p>
+            <div class="chart-box" id="status-chart"></div>
+          </div>
+          <div class="panel">
+            <h2>Priority Breakdown</h2>
+            <p class="panel-sub">Workload distribution by severity and urgency.</p>
+            <div class="chart-box" id="priority-chart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: CI/CD & Health -->
+      <section class="view-section" id="view-releases">
+        <div class="panel">
+          <h2>CI/CD Pipeline &amp; Database Telemetry</h2>
+          <p class="panel-sub">Live status reported by the Express backend and persistent JSON store.</p>
+          <dl class="meta-list" id="health-details">
+            <div class="meta-row"><dt>Loading</dt><dd>—</dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Create Task Modal -->
+  <div class="modal-backdrop" id="task-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">Create Sprint Task</h2>
+        <button class="btn-close" id="close-modal-btn" type="button" aria-label="Close modal">×</button>
+      </div>
+      <form id="task-form" class="modal-form">
+        <label class="field">
+          <span>Task Title</span>
+          <input type="text" id="task-title-input" required placeholder="e.g., Configure Jenkins webhook trigger" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Priority</span>
+            <select id="task-priority-input">
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Story Points</span>
+            <input type="number" id="task-points-input" min="1" max="21" value="3" required />
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Assignee</span>
+            <input type="text" id="task-assignee-input" required placeholder="e.g., Kartik" />
+          </label>
+          <label class="field">
+            <span>Initial Column</span>
+            <select id="task-status-input">
+              <option value="backlog">Backlog</option>
+              <option value="in-progress">In Progress</option>
+              <option value="review">In Review</option>
+              <option value="done">Done</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" id="cancel-modal-btn" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
